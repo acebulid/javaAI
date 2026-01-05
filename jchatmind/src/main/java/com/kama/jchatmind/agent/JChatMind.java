@@ -306,7 +306,10 @@ public class JChatMind {
     // 单个步骤模板
     private void step() {
         if (think()) {
+            // 有工具调用，执行工具
             execute();
+            // 工具执行后，需要继续思考生成最终回答
+            // 但这里不直接调用think()，因为会在下一个循环中处理
         } else { // 没有工具调用
             agentState = AgentState.FINISHED;
         }

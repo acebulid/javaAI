@@ -45,7 +45,7 @@ const SideMenu: React.FC<SideMenuProps> = () => {
     return "agent";
   });
 
-  const { knowledgeBases, createKnowledgeBaseHandle } = useKnowledgeBases();
+  const { knowledgeBases, createKnowledgeBaseHandle, deleteKnowledgeBaseHandle } = useKnowledgeBases();
 
   // 处理标签页切换
   const handleTabChange = (key: string) => {
@@ -84,6 +84,7 @@ const SideMenu: React.FC<SideMenuProps> = () => {
           onSelectKnowledgeBase={(knowledgeBaseId) => {
             navigate(`/knowledge-base/${knowledgeBaseId}`);
           }}
+          onDeleteKnowledgeBase={deleteKnowledgeBaseHandle}
         />
       ),
     },

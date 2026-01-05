@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
-import { Button, Divider } from "antd";
-import { PlusOutlined, BookOutlined } from "@ant-design/icons";
+import { Button, Divider, Popconfirm } from "antd";
+import { PlusOutlined, BookOutlined, DeleteOutlined } from "@ant-design/icons";
 import type { KnowledgeBase } from "../../types";
 import { getKnowledgeBaseEmoji } from "../../utils";
 
@@ -8,12 +8,14 @@ interface KnowledgeBaseTabContentProps {
   knowledgeBases: KnowledgeBase[];
   onCreateKnowledgeBaseClick?: () => void;
   onSelectKnowledgeBase?: (knowledgeBaseId: string) => void;
+  onDeleteKnowledgeBase?: (knowledgeBaseId: string) => void;
 }
 
 const KnowledgeBaseTabContent: React.FC<KnowledgeBaseTabContentProps> = ({
   knowledgeBases,
   onCreateKnowledgeBaseClick,
   onSelectKnowledgeBase,
+  onDeleteKnowledgeBase,
 }) => {
   // 为每个知识库生成 emoji
   const knowledgeBasesWithEmoji = useMemo(() => {
@@ -48,7 +50,7 @@ const KnowledgeBaseTabContent: React.FC<KnowledgeBaseTabContentProps> = ({
               <div
                 key={kb.knowledgeBaseId}
                 onClick={() => onSelectKnowledgeBase?.(kb.knowledgeBaseId)}
-                className="w-full px-3 py-2.5 rounded-lg bg-white cursor-pointer transition-all hover:bg-gray-100 hover:shadow-sm"
+                className="w-full px-3 py-2.5 rounded-lg bg-white cursor-pointer transition-all hover:bg-gray-100 hover:shadow-sm group relative"
               >
                 <div className="flex items-start gap-3">
                   <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-200 to-purple-200 flex items-center justify-center shrink-0 text-lg mt-0.5">
@@ -64,6 +66,26 @@ const KnowledgeBaseTabContent: React.FC<KnowledgeBaseTabContentProps> = ({
                       </div>
                     )}
                   </div>
+                  {onDeleteKnowledgeBase && (
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <Popconfirm
+                        title="确定要删除这个知识库吗？"
+                        description="删除后将无法恢复，同时会删除该知识库下的所有文档"
+                        onConfirm={() => onDeleteKnowledgeBase(kb.knowledgeBaseId)}
+                        okText="确定"
+                        cancelText="取消"
+                      >
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<DeleteOutlined />}
+                          className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+                          onClick={(e) => e.stopPropagation()}
+                          danger
+                        />
+                      </Popconfirm>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

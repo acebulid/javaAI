@@ -90,7 +90,7 @@ const EmptyAgentChatView: React.FC<DefaultAgentChatViewProps> = ({
             </Text>
           </div>
 
-          <Space direction="vertical" size="large" className="w-full">
+<Space orientation="vertical" size="large" className="w-full">
             <Card
               hoverable
               className="cursor-pointer transition-all hover:shadow-lg"

@@ -1,0 +1,35 @@
+### 健康检查
+GET http://localhost:8080/health
+
+### 获取工具列表
+GET http://localhost:8080/api/tools
+
+### 创建知识库
+POST http://localhost:8080/api/knowledge-bases
+Content-Type: application/json
+
+{
+  "name": "测试知识库",
+  "description": "测试用知识库",
+  "metadata": {}
+}
+
+### 获取所有知识库
+GET http://localhost:8080/api/knowledge-bases
+
+### 创建Agent
+POST http://localhost:8080/api/agents
+Content-Type: application/json
+
+{
+  "name": "测试Agent",
+  "description": "测试用Agent",
+  "systemPrompt": "你是一个智能助手",
+  "model": "deepseek-chat",
+  "allowedTools": [],
+  "allowedKbs": [],
+  "chatOptions": {"temperature": 0.7}
+}
+
+### 获取所有Agent
+GET http://localhost:8080/api/agents

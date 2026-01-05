@@ -234,15 +234,30 @@ public class DocumentFacadeServiceImpl implements DocumentFacadeService {
                     }
 
                     // 对标题进行 embedding
-                    float[] embedding = ragService.embed(title);
+                    float[] titleEmbedding = ragService.embed(title);
+                    
+                    // 提取关键词（简化版：从标题和内容中提取重要词汇）
+                    String keywords = extractKeywords(title, content);
+                    
+                    // 对关键词进行 embedding
+                    float[] keywordEmbedding = ragService.embed(keywords);
+                    
+                    // 对内容进行 embedding（如果内容不为空）
+                    float[] contentEmbedding = content != null && !content.trim().isEmpty() ? 
+                            ragService.embed(content.substring(0, Math.min(content.length(), 500))) : 
+                            titleEmbedding; // 如果内容为空，使用标题向量
+
+                    // 构建元数据，存储标题和关键词信息
+                    String metadata = buildMetadata(title, keywords, titleEmbedding, keywordEmbedding, contentEmbedding);
 
                     // 创建 ChunkBgeM3 实体
+                    // 使用标题向量作为主向量（保持向后兼容）
                     ChunkBgeM3 chunk = ChunkBgeM3.builder()
                             .kbId(kbId)
                             .docId(documentId)
                             .content(content != null ? content : "")
-                            .metadata(null) // 可以存储标题信息到 metadata
-                            .embedding(embedding)
+                            .metadata(metadata)
+                            .embedding(titleEmbedding) // 主向量：标题向量
                             .createdAt(now)
                             .updatedAt(now)
                             .build();
@@ -252,7 +267,7 @@ public class DocumentFacadeServiceImpl implements DocumentFacadeService {
 
                     if (result > 0) {
                         chunkCount++;
-                        log.debug("创建 chunk 成功: title={}, chunkId={}", title, chunk.getId());
+                        log.debug("创建 chunk 成功: title={}, keywords={}, chunkId={}", title, keywords, chunk.getId());
                     } else {
                         log.warn("创建 chunk 失败: title={}", title);
                     }
@@ -307,5 +322,64 @@ public class DocumentFacadeServiceImpl implements DocumentFacadeService {
         } catch (JsonProcessingException e) {
             throw new BizException("更新文档时发生序列化错误: " + e.getMessage());
         }
+    }
+
+    /**
+     * 提取关键词（简化版）
+     * 从标题和内容中提取重要词汇
+     */
+    private String extractKeywords(String title, String content) {
+        StringBuilder keywords = new StringBuilder();
+        
+        // 添加标题作为主要关键词
+        if (title != null && !title.trim().isEmpty()) {
+            keywords.append(title);
+        }
+        
+        // 从内容中提取简单关键词（取前几个重要词汇）
+        if (content != null && !content.trim().isEmpty()) {
+            // 简化：取内容的前50个字符作为关键词
+            String contentPreview = content.substring(0, Math.min(content.length(), 50));
+            if (keywords.length() > 0) {
+                keywords.append(", ");
+            }
+            keywords.append(contentPreview);
+        }
+        
+        return keywords.toString();
+    }
+
+    /**
+     * 构建元数据 JSON 字符串
+     * 存储标题、关键词和多向量信息
+     */
+    private String buildMetadata(String title, String keywords, 
+                                float[] titleEmbedding, float[] keywordEmbedding, float[] contentEmbedding) {
+        // 简化版：构建 JSON 字符串
+        // 在实际项目中，应该使用 JSON 库如 Jackson
+        StringBuilder metadata = new StringBuilder();
+        metadata.append("{");
+        metadata.append("\"title\":\"").append(escapeJson(title)).append("\",");
+        metadata.append("\"keywords\":\"").append(escapeJson(keywords)).append("\",");
+        metadata.append("\"has_title_embedding\":").append(titleEmbedding != null).append(",");
+        metadata.append("\"has_keyword_embedding\":").append(keywordEmbedding != null).append(",");
+        metadata.append("\"has_content_embedding\":").append(contentEmbedding != null);
+        metadata.append("}");
+        
+        return metadata.toString();
+    }
+
+    /**
+     * 转义 JSON 字符串中的特殊字符
+     */
+    private String escapeJson(String str) {
+        if (str == null) {
+            return "";
+        }
+        return str.replace("\\", "\\\\")
+                  .replace("\"", "\\\"")
+                  .replace("\n", "\\n")
+                  .replace("\r", "\\r")
+                  .replace("\t", "\\t");
     }
 }

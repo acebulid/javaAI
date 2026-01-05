@@ -77,8 +77,10 @@ public class JChatMindFactory {
      * 将数据库中存储的记忆恢复成 List<Message> 结构
      */
     private List<Message> loadMemory(String chatSessionId) {
-        int messageLength = agentConfig.getChatOptions().getMessageLength();
-        List<ChatMessageDTO> chatMessages = chatMessageFacadeService.getChatMessagesBySessionIdRecently(chatSessionId, messageLength);
+        Integer messageLength = agentConfig.getChatOptions().getMessageLength();
+        // 如果messageLength为null，使用默认值10
+        int actualMessageLength = messageLength != null ? messageLength : 10;
+        List<ChatMessageDTO> chatMessages = chatMessageFacadeService.getChatMessagesBySessionIdRecently(chatSessionId, actualMessageLength);
         List<Message> memory = new ArrayList<>();
         for (ChatMessageDTO chatMessageDTO : chatMessages) {
             switch (chatMessageDTO.getRole()) {
@@ -204,13 +206,16 @@ public class JChatMindFactory {
         if (Objects.isNull(chatClient)) {
             throw new IllegalStateException("未找到对应的 ChatClient: " + agent.getModel());
         }
+        Integer messageLength = agentConfig.getChatOptions().getMessageLength();
+        // 如果messageLength为null，使用默认值10
+        int actualMessageLength = messageLength != null ? messageLength : 10;
         return new JChatMind(
                 agent.getId(),
                 agent.getName(),
                 agent.getDescription(),
                 agent.getSystemPrompt(),
                 chatClient,
-                agentConfig.getChatOptions().getMessageLength(),
+                actualMessageLength,
                 memory,
                 toolCallbacks,
                 knowledgeBases,

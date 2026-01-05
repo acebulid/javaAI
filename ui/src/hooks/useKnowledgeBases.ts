@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   createKnowledgeBase,
   type CreateKnowledgeBaseRequest,
+  deleteKnowledgeBase,
   getKnowledgeBases,
 } from "../api/api.ts";
 import type { KnowledgeBase } from "../types";
@@ -38,9 +39,15 @@ export function useKnowledgeBases() {
     setKnowledgeBases(converted);
   }
 
+  async function deleteKnowledgeBaseHandle(knowledgeBaseId: string) {
+    await deleteKnowledgeBase(knowledgeBaseId);
+    // 删除后更新列表
+    setKnowledgeBases(prev => prev.filter(kb => kb.knowledgeBaseId !== knowledgeBaseId));
+  }
+
   return {
     knowledgeBases,
     createKnowledgeBaseHandle,
+    deleteKnowledgeBaseHandle,
   };
 }
-
